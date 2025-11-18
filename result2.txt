@@ -1,0 +1,84 @@
+Pings Before flow entries
+
+*** Creating network
+*** Adding hosts:
+h1 h2 h3 
+*** Adding switches:
+s1 s2 
+*** Adding links:
+(h1, s1) (h2, s1) (h3, s2) (s1, s2) 
+*** Configuring hosts
+h1 h2 h3 
+*** Starting controller
+
+*** Starting 2 switches
+s1 s2 ...
+*** Starting CLI:
+mininet> h1 ping -c 1 h3
+PING 10.0.0.3 (10.0.0.3) 56(84) bytes of data.
+From 10.0.0.1 icmp_seq=1 Destination Host Unreachable
+
+--- 10.0.0.3 ping statistics ---
+1 packets transmitted, 0 received, +1 errors, 100% packet loss, time 0ms
+
+mininet> h2 ping -c 1 h3
+PING 10.0.0.3 (10.0.0.3) 56(84) bytes of data.
+From 10.0.0.2 icmp_seq=1 Destination Host Unreachable
+
+--- 10.0.0.3 ping statistics ---
+1 packets transmitted, 0 received, +1 errors, 100% packet loss, time 0ms
+
+mininet> exit
+*** Stopping 0 controllers
+
+*** Stopping 4 links
+....
+*** Stopping 2 switches
+s1 s2 
+*** Stopping 3 hosts
+h1 h2 h3 
+*** Done
+
+
+ovs-ofctl commands used after initial ping
+
+averagepenguin@averagepenguin-VirtualBox:~$ sudo ovs-ofctl add-flow s1 "in_port=2,actions=drop"
+averagepenguin@averagepenguin-VirtualBox:~$ sudo ovs-ofctl add-flow s1 "in_port=1,actions=output:3"
+averagepenguin@averagepenguin-VirtualBox:~$ sudo ovs-ofctl add-flow s1 "in_port=3,actions=output:1"
+averagepenguin@averagepenguin-VirtualBox:~$ sudo ovs-ofctl add-flow s2 "in_port=1,actions=output:2"
+averagepenguin@averagepenguin-VirtualBox:~$ sudo ovs-ofctl add-flow s2 "in_port=2,actions=output:1"
+averagepenguin@averagepenguin-VirtualBox:~$ sudo ovs-ofctl dump-flows s1
+ cookie=0x0, duration=123.072s, table=0, n_packets=1, n_bytes=70, in_port="s1-eth2" actions=drop
+ cookie=0x0, duration=102.232s, table=0, n_packets=0, n_bytes=0, in_port="s1-eth1" actions=output:"s1-eth3"
+ cookie=0x0, duration=78.186s, table=0, n_packets=0, n_bytes=0, in_port="s1-eth3" actions=output:"s1-eth1"
+averagepenguin@averagepenguin-VirtualBox:~$ sudo ovs-ofctl dump-flows s2
+ cookie=0x0, duration=60.701s, table=0, n_packets=1, n_bytes=125, in_port="s2-eth1" actions=output:"s2-eth2"
+ cookie=0x0, duration=40.872s, table=0, n_packets=0, n_bytes=0, in_port="s2-eth2" actions=output:"s2-eth1"
+
+
+Pings after flow entries
+
+mininet> h1 ping -c 1 h3
+PING 10.0.0.3 (10.0.0.3) 56(84) bytes of data.
+64 bytes from 10.0.0.3: icmp_seq=1 ttl=64 time=0.631 ms
+
+--- 10.0.0.3 ping statistics ---
+1 packets transmitted, 1 received, 0% packet loss, time 0ms
+rtt min/avg/max/mdev = 0.631/0.631/0.631/0.000 ms
+mininet> h2 ping -c 1 h3
+PING 10.0.0.3 (10.0.0.3) 56(84) bytes of data.
+From 10.0.0.2 icmp_seq=1 Destination Host Unreachable
+
+--- 10.0.0.3 ping statistics ---
+1 packets transmitted, 0 received, +1 errors, 100% packet loss, time 0ms
+
+mininet> exit
+*** Stopping 0 controllers
+
+*** Stopping 4 links
+....
+*** Stopping 2 switches
+s1 s2 
+*** Stopping 3 hosts
+h1 h2 h3 
+*** Done
